@@ -1,0 +1,374 @@
+YII2数据集各文件列含义解释
+===============================================
+
+本文档详细解释了YII2项目Pull Request数据集中各个文件的列含义。
+数据集包含8个Excel文件，用于机器学习分析GitHub Pull Request的各种特征。
+
+===============================================
+1. AUTHOR_FEATURES.XLSX (8040行, 16列)
+===============================================
+描述：作者（提交者）特征数据
+
+列名                        含义
+-----------------------------------------------
+number                     PR编号，唯一标识符
+name                       作者用户名
+experience                 作者的经验值（从注册到当前PR的天数）
+is_reviewer                是否为审阅者（True/False）
+change_num                 该作者提交的变更数量
+participation              参与度（该作者变更数/项目总变更数）
+changes_per_week           每周平均变更数（基于作者活跃时间计算）
+avg_round                  平均审查轮数（PR从提交到合并的平均交互轮数）
+avg_duration              平均持续时间（PR从创建到关闭的平均天数）
+merge_proportion          合并比例（成功合并的PR数/总提交PR数）
+
+【网络分析指标 - 基于开发者协作网络】
+degree_centrality         度中心性（0-1）
+                          - 衡量该开发者与多少其他开发者有直接协作
+                          - 值越大表示协作伙伴越多，影响力越大
+                          
+closeness_centrality      接近中心性（0-1）
+                          - 衡量该开发者到网络中其他所有开发者的平均最短路径
+                          - 值越大表示越容易接触到网络中的其他人
+                          - 信息传播效率高，处于网络中心位置
+                          
+betweenness_centrality    中介中心性（0-1）
+                          - 衡量该开发者作为其他开发者间"桥梁"的重要性
+                          - 值越大表示越多的最短路径经过该开发者
+                          - 控制信息流，具有"守门人"作用
+                          
+eigenvector_centrality    特征向量中心性（0-1）
+                          - 不仅考虑连接数量，更重视连接对象的重要性
+                          - 与重要开发者连接的开发者本身也重要
+                          - Google PageRank算法的基础原理
+                          
+clustering_coefficient    聚集系数（0-1）
+                          - 衡量该开发者的协作伙伴之间相互协作的程度
+                          - 值越大表示形成了更紧密的协作团队
+                          - 反映局部网络的密集程度
+                          
+k_coreness               K-核数（整数值）
+                          - 衡量开发者在网络核心层的位置
+                          - 数值越大表示越接近网络核心
+                          - 反映在网络中的"核心"地位
+
+===============================================
+2. PR_COMMENT_INFO.XLSX (25643行, 6列)  
+===============================================
+描述：Pull Request评论信息
+
+列名                        含义
+-----------------------------------------------
+id                         评论唯一ID
+belong_to_PR              所属PR编号
+reviewer                  评论者用户名
+created_at                评论创建时间（UTC格式）
+updated_at                评论更新时间（UTC格式）
+body                      评论内容正文
+
+===============================================
+3. PR_COMMIT_INFO.XLSX (23581行, 19列)
+===============================================
+描述：Pull Request提交信息
+
+列名                        含义
+-----------------------------------------------
+sha                        提交的SHA哈希值
+belong_to_PR              所属PR编号
+author                     提交作者
+changes                    总变更行数
+additions                  新增行数
+deletions                  删除行数
+segs                       变更的代码段数
+add_segs                   新增代码段数
+del_segs                   删除代码段数
+file_name_list            变更文件名列表
+has_test                  是否包含测试文件（0/1）
+file_added                新增文件数
+file_updated              更新文件数
+file_deleted              删除文件数
+test_churn                测试代码变更量
+non_test_churn            非测试代码变更量
+directory_num             涉及目录数量
+file_changes_list         文件变更列表
+total_file_lines          总文件行数
+
+===============================================
+4. PR_FEATURES.XLSX (8040行, 35列)
+===============================================
+描述：Pull Request主要特征
+
+列名                        含义
+-----------------------------------------------
+number                     PR编号
+directory_num              涉及目录数量
+language_num               编程语言数量
+file_type                  文件类型
+has_test                   是否包含测试（True/False）
+has_feature                是否为新功能（True/False）
+has_bug                    是否为bug修复（True/False）
+has_document              是否为文档更新（True/False）
+has_improve               是否为改进（True/False）
+has_refactor              是否为重构（True/False）
+title_length              标题长度
+title_readability         标题可读性评分
+title_embedding           标题嵌入向量
+body_length               正文长度
+body_readability          正文可读性评分
+body_embedding            正文嵌入向量
+lines_added               新增行数
+lines_deleted             删除行数
+segs_added                新增代码段数
+segs_deleted              删除代码段数
+segs_updated              更新代码段数
+files_added               新增文件数
+files_deleted             删除文件数
+files_updated             更新文件数
+modify_proportion         修改比例
+modify_entropy            修改熵（代码变更的复杂度）
+test_churn                测试代码变更量
+non_test_churn            非测试代码变更量
+reviewer_num              审阅者数量
+bot_reviewer_num          机器人审阅者数量
+is_reviewed               是否被审阅（True/False）
+comment_num               评论数量
+comment_length            评论总长度
+comment_embedding         评论嵌入向量
+last_comment_mention      最后评论提及
+
+===============================================
+5. PR_INFO_ADD_CONVERSATION.XLSX (8040行, 17列)
+===============================================
+描述：包含对话信息的PR基本信息
+
+列名                        含义
+-----------------------------------------------
+number                     PR编号
+state                      PR状态（open/closed）
+title                      PR标题
+author                     PR作者
+body                       PR描述正文
+created_at                创建时间
+updated_at                最后更新时间
+merged_at                 合并时间
+merged                    是否已合并（True/False）
+comments                  评论数量
+review_comments           审查评论数量
+commits                   提交数量
+additions                 新增行数
+deletions                 删除行数
+changed_files             变更文件数
+conversation              对话内容
+closed_at                 关闭时间
+
+===============================================
+6. PR_INFO.XLSX (8040行, 15列)
+===============================================
+描述：Pull Request基本信息（不含对话）
+
+列名                        含义
+-----------------------------------------------
+number                     PR编号
+state                      PR状态（open/closed）
+title                      PR标题
+author                     PR作者
+body                       PR描述正文
+created_at                创建时间
+updated_at                最后更新时间
+merged_at                 合并时间
+merged                    是否已合并（True/False）
+comments                  评论数量
+review_comments           审查评论数量
+commits                   提交数量
+additions                 新增行数
+deletions                 删除行数
+changed_files             变更文件数
+
+===============================================
+7. PROJECT_FEATURES.XLSX (8040行, 31列)
+===============================================
+描述：项目级别特征
+
+列名                        含义
+-----------------------------------------------
+number                     PR编号
+project_age               项目年龄（天数）
+language_num              项目使用的编程语言数量
+change_num                项目总变更数
+open_changes              当前开放的变更数
+author_num                作者总数
+reviewer_num              审阅者总数
+team_size                 团队规模
+changes_per_author        每个作者平均变更数
+changes_per_reviewer      每个审阅者平均变更数
+changes_per_week          每周平均变更数
+avg_lines                 平均代码行数
+avg_segs                  平均代码段数
+avg_files                 平均文件数
+add_per_week              每周平均新增行数
+del_per_week              每周平均删除行数
+merge_proportion          合并比例
+avg_reviewers             平均审阅者数量
+avg_comments              平均评论数
+avg_rounds                平均审查轮数
+avg_duration              平均持续时间
+avg_rounds_merged         已合并PR平均审查轮数
+avg_duration_merged       已合并PR平均持续时间
+avg_churn_merged          已合并PR平均代码变更量
+avg_files_merged          已合并PR平均文件数
+avg_comments_merged       已合并PR平均评论数
+avg_rounds_abandoned      被放弃PR平均审查轮数
+avg_duration_abandoned    被放弃PR平均持续时间
+avg_churn_abandoned       被放弃PR平均代码变更量
+avg_files_abandoned       被放弃PR平均文件数
+avg_comments_abandoned    被放弃PR平均评论数
+
+===============================================
+8. REVIEWER_FEATURES.XLSX (8040行, 17列)
+===============================================
+描述：审阅者特征数据
+
+列名                        含义
+-----------------------------------------------
+number                     PR编号
+name                       审阅者用户名
+experience                 审阅者经验值（从注册到当前PR的天数）
+is_author                  是否同时为作者（True/False，即是否既提交PR又审查PR）
+change_num                 该审阅者审查的变更数量（累计审查的PR数）
+participation              参与度（该审阅者审查数/项目总审查数）
+avg_comments              平均评论数（每次审查的平均评论数量）
+avg_files                 平均审查文件数（每次审查涉及的平均文件数）
+avg_round                 平均审查轮数（每个PR的平均交互轮数）
+avg_duration              平均审查持续时间（从开始审查到完成的平均天数）
+merge_proportion          审查的PR合并比例（审查后成功合并的PR占比）
+
+【网络分析指标 - 基于审阅者协作网络】
+degree_centrality         度中心性（0-1）
+                          - 衡量该审阅者与多少其他开发者有审查协作关系
+                          - 值越大表示审查范围越广，影响力越大
+                          
+closeness_centrality      接近中心性（0-1）
+                          - 衡量该审阅者在审查网络中的中心位置
+                          - 值越大表示能更快接触到其他审阅者
+                          - 信息获取和传播效率高
+                          
+betweenness_centrality    中介中心性（0-1）
+                          - 衡量该审阅者在不同审查团队间的桥梁作用
+                          - 值越大表示在跨团队协作中更重要
+                          - 起到连接不同开发组的作用
+                          
+eigenvector_centrality    特征向量中心性（0-1）
+                          - 衡量与重要审阅者的连接程度
+                          - 与核心审阅者合作的审阅者本身也重要
+                          - 反映在审查网络中的权威性
+                          
+clustering_coefficient    聚集系数（0-1）
+                          - 衡量该审阅者的合作伙伴之间的互相审查程度
+                          - 值越大表示形成了紧密的审查团队
+                          - 反映审查团队的凝聚力
+                          
+k_coreness               K-核数（整数值）
+                          - 衡量审阅者在审查网络核心层的位置
+                          - 数值越大表示越是核心审阅者
+                          - 反映在代码质量控制中的重要地位
+
+===============================================
+9. PR_TIME_DICT.TXT
+===============================================
+描述：PR时间字典文件，Python字典格式，包含每个PR的详细时间信息
+
+文件格式：Python字典，键为PR编号，值为时间信息字典
+数据结构：
+{
+    PR编号: {
+        'created_at': 'PR创建时间',
+        'updated_at': 'PR最后更新时间', 
+        'merged_at': 'PR合并时间（如果已合并）',
+        'closed_at': 'PR关闭时间'
+    }
+}
+
+示例：
+{10001: {'created_at': '2015-10-24T07:36:43Z', 'updated_at': '2015-10-24T18:17:10Z', 'merged_at': '2015-10-24T17:31:47Z', 'closed_at': '2015-10-24T17:31:47Z'}}
+
+时间字段说明：
+- created_at: PR创建时间（UTC时间）
+- updated_at: PR最后更新时间（UTC时间）
+- merged_at: PR合并时间（如果未合并则为nan）
+- closed_at: PR关闭时间（UTC时间）
+
+用途：
+- 计算PR的生命周期
+- 分析PR的处理时间
+- 时间序列分析
+- 工作流程效率评估
+
+===============================================
+网络分析指标详细说明
+===============================================
+
+【什么是开发者协作网络？】
+在软件开发项目中，开发者之间通过以下方式形成协作网络：
+- PR提交与审查关系
+- 代码共同修改
+- 评论互动
+- 文件协作编辑
+
+【网络中心性指标的实际意义】
+
+1. 度中心性 (Degree Centrality)
+   - 计算方法：直接连接的节点数 / (总节点数-1)
+   - 实际意义：协作广度，"社交达人"
+   - 高值特征：与很多人都有合作，活跃度高
+   - 在PR中：参与很多不同作者/审阅者的项目
+
+2. 接近中心性 (Closeness Centrality) 
+   - 计算方法：1 / 到其他所有节点的平均最短路径长度
+   - 实际意义：信息传播效率，"消息中心"
+   - 高值特征：能快速接触到整个网络，信息灵通
+   - 在PR中：能快速了解项目动态，响应速度快
+
+3. 中介中心性 (Betweenness Centrality)
+   - 计算方法：经过该节点的最短路径数 / 所有最短路径总数
+   - 实际意义：桥梁作用，"关键连接者"
+   - 高值特征：连接不同群体，控制信息流
+   - 在PR中：连接不同开发团队，促进跨团队协作
+
+4. 特征向量中心性 (Eigenvector Centrality)
+   - 计算方法：考虑邻居节点重要性的递归计算
+   - 实际意义：权威性，"大咖朋友"
+   - 高值特征：不仅自己重要，朋友也重要
+   - 在PR中：与项目核心开发者关系密切
+
+5. 聚集系数 (Clustering Coefficient)
+   - 计算方法：邻居节点间实际连接数 / 可能的最大连接数
+   - 实际意义：局部凝聚度，"团队紧密性"
+   - 高值特征：形成紧密的工作小组
+   - 在PR中：团队成员间协作密切，形成稳定合作关系
+
+6. K-核数 (K-Coreness)
+   - 计算方法：能保持的最大子图的最小度数
+   - 实际意义：网络核心层级，"核心圈层"
+   - 高值特征：处于网络的核心位置
+   - 在PR中：项目的核心开发者，决策影响力大
+
+【这些指标在机器学习中的应用】
+- 预测PR成功率：核心开发者的PR更容易被合并
+- 评估代码质量：高中心性审阅者的审查更可靠
+- 识别关键人员：网络中心性高的开发者离职风险需关注
+- 团队组建建议：根据网络结构优化团队配置
+
+===============================================
+数据集说明
+===============================================
+1. 这是一个关于GitHub YII2项目的Pull Request数据集
+2. 包含8040个Pull Request的完整信息
+3. 数据时间范围：2015年10月开始
+4. 可用于机器学习研究，如PR成功预测、代码审查效率分析等
+5. 网络特征（中心性指标）反映了开发者在协作网络中的重要性
+6. 嵌入向量可用于文本相似性分析和自然语言处理任务
+
+===============================================
+文件生成时间：2025年9月15日
+数据集来源：GitHub YII2项目
+===============================================
